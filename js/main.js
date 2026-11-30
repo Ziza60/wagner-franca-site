@@ -128,10 +128,10 @@
 
   function splitRise(el, opts) {
     opts = opts || {};
-    if (!window.SplitText) { gsap.set(el, { visibility: "visible" }); return gsap.from(el, { autoAlpha: 0, y: 24, duration: .8, ease: EASE }); }
+    if (!window.SplitText) { gsap.set(el, { visibility: "visible" }); return gsap.from(el, { autoAlpha: 0, y: 28, duration: .8, ease: EASE }); }
     var split = window.SplitText.create(el, { type: "lines,words", mask: "lines", aria: "auto" });
     gsap.set(el, { visibility: "visible" });
-    return gsap.from(split.words, Object.assign({ yPercent: 110, rotate: 3, duration: 1.1, stagger: 0.05, ease: EASE }, opts));
+    return gsap.from(split.words, Object.assign({ yPercent: 110, rotate: 3, duration: 1.1, stagger: 0.08, ease: EASE }, opts));
   }
 
   var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
@@ -150,10 +150,10 @@
       intro.from(".hero-figure .frame", { clipPath: "inset(100% 0% 0% 0% round 28px)", duration: 1.3, ease: "expo.inOut" }, .2)
            .from(".hero-figure .frame img, .hero-figure .frame .photo-slot", { scale: 1.35, duration: 1.8 }, .3)
            .from(".hero-figure .slab", { scaleY: 0, transformOrigin: "50% 100%", duration: 1.1, ease: "expo.inOut" }, .45)
-           .from(".hero-figure .slab-2", { scale: 0, duration: 1, ease: "back.out(1.6)" }, .8)
+           .from(".hero-figure .slab-2", { scale: 0, duration: 1, ease: "power3.out" }, .8)
            .fromTo(".hero .ficha", { y: 80, rotate: -8, autoAlpha: 0 }, { y: 0, rotate: -2, autoAlpha: 1, duration: 1.1 }, .95)
-           .from(".hero .ficha .row", { autoAlpha: 0, x: -12, duration: .5, stagger: .08 }, 1.25)
-           .from(".hero .mark", { backgroundSize: "0% 38%", duration: .7, ease: "power2.inOut" }, 1.7);
+           .from(".hero .ficha .row", { autoAlpha: 0, x: -12, duration: .7, stagger: .08 }, 1.25)
+           .from(".hero .mark", { backgroundSize: "0% 38%", duration: .7, ease: "power3.out" }, 1.7);
 
       // parallax de 4 camadas (skill: Motion-Driven → 3-5 camadas)
       hero.querySelectorAll("[data-depth]").forEach(function (el) {

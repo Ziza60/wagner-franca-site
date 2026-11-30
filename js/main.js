@@ -203,8 +203,15 @@
       var media = fig.querySelector("img, .photo-slot");
       gsap.from(fig, { clipPath: "inset(100% 0% 0% 0% round 28px)", duration: 1.4, ease: "expo.inOut",
         scrollTrigger: { trigger: fig, start: "top 85%", once: true } });
-      if (media && !fig.classList.contains("photo-tall")) gsap.fromTo(media, { yPercent: -8, scale: 1.18 }, { yPercent: 8, scale: 1.18, ease: "none",
+      if (media && !fig.matches(".photo-tall, .photo-cutout")) gsap.fromTo(media, { yPercent: -8, scale: 1.18 }, { yPercent: 8, scale: 1.18, ease: "none",
         scrollTrigger: { trigger: fig, start: "top bottom", end: "bottom top", scrub: true } });
+    });
+
+    /* 7b. Retrato recortado (Sobre): bloco laranja sobe, depois o retrato */
+    gsap.utils.toArray(".photo-cutout").forEach(function (fig) {
+      var t = gsap.timeline({ scrollTrigger: { trigger: fig, start: "top 80%", once: true } });
+      t.from(fig.querySelector(".cutout-slab"), { scaleY: 0, transformOrigin: "50% 100%", duration: 1.1, ease: "expo.inOut" })
+       .from(fig.querySelector("picture"), { autoAlpha: 0, y: 48, duration: 1.1, ease: "expo.out" }, "-=.6");
     });
 
     /* 8. "Como funciona": seção fixa com rolagem lateral (desktop) */

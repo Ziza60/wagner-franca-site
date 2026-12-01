@@ -180,8 +180,13 @@
     var groups = [".stats", ".bento", ".facts", ".plans", ".depos", ".service-list", ".channels", ".gallery"];
     groups.forEach(function (sel) {
       document.querySelectorAll(sel).forEach(function (g) {
-        gsap.from(g.children, { autoAlpha: 0, y: 56, duration: 1, stagger: .1, ease: EASE,
-          scrollTrigger: { trigger: g, start: "top 82%", once: true } });
+        var kids = Array.prototype.slice.call(g.children);
+        gsap.from(kids, { autoAlpha: 0, y: 56, duration: 1, stagger: .1, ease: EASE,
+          scrollTrigger: { trigger: g, start: "top 82%", once: true },
+          onComplete: function () {
+            gsap.set(kids, { clearProps: "transform" });
+            kids.forEach(function (k) { k.classList.add("is-revealed"); });
+          } });
       });
     });
     gsap.utils.toArray(".form, .quote, .quote-by, .note").forEach(function (el) {

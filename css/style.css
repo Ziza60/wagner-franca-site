@@ -456,3 +456,7 @@ main { view-transition-name: main; }
 /* o corte lateral do retrato coincide com a borda do bloco laranja */
 .photo-cutout img { object-position: 100% 100%; }
 .tile p { margin-top: .75rem; }
+
+/* Transições de transform só depois da entrada animada (evita conflito com o GSAP) */
+.plan, .tile { transition-property: box-shadow, border-color; }
+.plan.is-revealed, .tile.is-revealed, html:not(.motion) .plan, html:not(.motion) .tile { transition-property: transform, box-shadow, border-color; }

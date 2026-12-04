@@ -104,7 +104,8 @@ a, button, [role="button"], summary, label, select { cursor: pointer; }
 @keyframes menu-in { from { opacity: 0; transform: translateY(28px); } }
 
 /* ---------- Botões ---------- */
-.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: 0 1.6rem; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1.5px solid transparent; transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast); will-change: transform; }
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: 0 1.6rem; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1.5px solid transparent; transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast); }
+[data-magnetic] { will-change: transform; }
 .btn svg { width: 1.2em; height: 1.2em; flex: none; }
 .btn:active { transform: scale(.97); }
 .btn-light, .btn-primary { background: var(--primary); color: var(--on-primary); }

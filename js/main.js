@@ -119,7 +119,7 @@
      MOVIMENTO (GSAP)
      ===================================================================== */
   window.__wfReady = true;
-  if (reduce || !window.gsap || !window.ScrollTrigger) { root.classList.remove("motion"); return; }
+  if (!window.gsap || !window.ScrollTrigger) { root.classList.remove("motion"); return; }
   var gsap = window.gsap;
   gsap.registerPlugin(window.ScrollTrigger);
   if (window.SplitText) gsap.registerPlugin(window.SplitText);
@@ -135,13 +135,19 @@
   }
 
   var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  var mm = gsap.matchMedia();
+  var OK = "(prefers-reduced-motion: no-preference)";
+  /* Quem pede menos movimento no sistema vê o site sem animação. */
+  mm.add("(prefers-reduced-motion: reduce)", function () { root.classList.remove("motion"); });
+
   fontsReady.then(function () {
-    var mm = gsap.matchMedia();
+    mm.add(OK, function () {
+    root.classList.add("motion");
 
     /* 1. Abertura da página: título em linhas + elementos de apoio */
     var h1 = document.querySelector("h1[data-split]");
     var intro = gsap.timeline({ defaults: { ease: EASE } });
-    if (h1) intro.add(splitRise(h1, { delay: .15 }));
+    if (h1) intro.add(splitRise(h1), .15);
     intro.from("[data-fade], .page-head p", { autoAlpha: 0, y: 28, duration: .9, stagger: .12 }, "-=.7");
 
     /* 2. Hero: foto, blocos geométricos e ficha em camadas */
@@ -171,10 +177,11 @@
     }
 
     /* 4. Títulos de seção sobem em linhas ao entrar na tela */
-    document.querySelectorAll(".section-head h2, .split h2, .cta h2, .footer-big").forEach(function (el) {
-      var tw = splitRise(el, { paused: true, duration: 1 });
-      ST.create({ trigger: el, start: "top 85%", once: true, onEnter: function () { tw.play(); } });
-    });
+    var heads = gsap.utils.toArray(".section-head h2, .split h2, .cta h2, .footer-big");
+    var headTweens = heads.map(function (el) { return splitRise(el, { paused: true, duration: 1 }); });
+    ST.batch(heads, { start: "top 85%", once: true, onEnter: function (batch) {
+      batch.forEach(function (el, i) { headTweens[heads.indexOf(el)].delay(i * .12).play(); });
+    } });
 
     /* 5. Grupos escalonados (números, bento, fatos, planos...) */
     var groups = [".stats", ".bento", ".facts", ".plans", ".depos", ".service-list", ".channels", ".gallery"];
@@ -189,9 +196,13 @@
           } });
       });
     });
-    gsap.utils.toArray(".form, .quote, .quote-by, .note").forEach(function (el) {
-      gsap.from(el, { autoAlpha: 0, y: 40, duration: 1, ease: EASE, scrollTrigger: { trigger: el, start: "top 85%", once: true } });
-    });
+    var solos = gsap.utils.toArray(".form, .quote, .quote-by, .note");
+    if (solos.length) {
+      gsap.set(solos, { autoAlpha: 0, y: 40 });
+      ST.batch(solos, { start: "top 85%", once: true, onEnter: function (batch) {
+        gsap.to(batch, { autoAlpha: 1, y: 0, duration: 1, ease: EASE, stagger: .1, overwrite: true });
+      } });
+    }
 
     /* 6. Contadores */
     document.querySelectorAll("[data-count]").forEach(function (el) {
@@ -219,26 +230,6 @@
        .from(fig.querySelector("picture"), { autoAlpha: 0, y: 48, duration: 1.1, ease: "expo.out" }, "-=.6");
     });
 
-    /* 8. "Como funciona": seção fixa com rolagem lateral (desktop) */
-    var steps = document.querySelector(".steps");
-    var wrap = document.querySelector(".steps-wrap");
-    var fill = document.querySelector(".steps-bar span");
-    if (steps && wrap) {
-      mm.add("(min-width: 1001px)", function () {
-        steps.classList.add("is-pinned");
-        var dist = function () { return steps.scrollWidth - steps.parentElement.clientWidth; };
-        var tl = gsap.timeline({ scrollTrigger: { trigger: wrap, start: "top top", end: function () { return "+=" + dist(); },
-          pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 } });
-        tl.to(steps, { x: function () { return -dist(); }, ease: "none" }, 0);
-        if (fill) tl.to(fill, { scaleX: 1, ease: "none" }, 0);
-        return function () { steps.classList.remove("is-pinned"); gsap.set(steps, { clearProps: "x" }); };
-      });
-      mm.add("(max-width: 1000px)", function () {
-        gsap.from(steps.children, { autoAlpha: 0, y: 48, duration: 1, stagger: .12, ease: EASE, scrollTrigger: { trigger: steps, start: "top 80%", once: true } });
-        if (fill) gsap.to(fill, { scaleX: 1, ease: "none", scrollTrigger: { trigger: steps, start: "top 70%", end: "bottom 60%", scrub: true } });
-      });
-    }
-
     /* 9. Botões magnéticos (resposta ao cursor) */
     if (canHover) {
       document.querySelectorAll("[data-magnetic]").forEach(function (el) {
@@ -254,6 +245,28 @@
     }
 
     ST.refresh();
+    });
+
+    /* 8. "Como funciona": seção fixa com rolagem lateral (desktop) */
+    var steps = document.querySelector(".steps");
+    var wrap = document.querySelector(".steps-wrap");
+    var fill = document.querySelector(".steps-bar span");
+    if (steps && wrap) {
+      mm.add(OK + " and (min-width: 1001px)", function () {
+        steps.classList.add("is-pinned");
+        var dist = function () { return steps.scrollWidth - steps.parentElement.clientWidth; };
+        var tl = gsap.timeline({ scrollTrigger: { trigger: wrap, start: "top top", end: function () { return "+=" + dist(); },
+          pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 } });
+        tl.to(steps, { x: function () { return -dist(); }, ease: "none" }, 0);
+        if (fill) tl.to(fill, { scaleX: 1, ease: "none" }, 0);
+        return function () { steps.classList.remove("is-pinned"); gsap.set(steps, { clearProps: "x" }); };
+      });
+      mm.add(OK + " and (max-width: 1000px)", function () {
+        gsap.from(steps.children, { autoAlpha: 0, y: 48, duration: 1, stagger: .12, ease: EASE, scrollTrigger: { trigger: steps, start: "top 80%", once: true } });
+        if (fill) gsap.to(fill, { scaleX: 1, ease: "none", scrollTrigger: { trigger: steps, start: "top 70%", end: "bottom 60%", scrub: true } });
+      });
+    }
+
     window.addEventListener("load", function () { ST.refresh(); });
   });
 })();

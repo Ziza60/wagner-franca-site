@@ -148,7 +148,8 @@
     var h1 = document.querySelector("h1[data-split]");
     var intro = gsap.timeline({ defaults: { ease: EASE } });
     if (h1) intro.add(splitRise(h1), .15);
-    intro.from("[data-fade], .page-head p", { autoAlpha: 0, y: 28, duration: .9, stagger: .12 }, "-=.7");
+    /* o parágrafo da capa e o texto do topo das páginas ficam visíveis desde o início: são o maior conteúdo da tela (LCP) */
+    intro.from("[data-fade]:not(.hero-lead)", { autoAlpha: 0, y: 28, duration: .9, stagger: .12 }, "-=.7");
 
     /* 2. Hero: foto, blocos geométricos e ficha em camadas */
     var hero = document.querySelector(".hero");
